@@ -1,0 +1,254 @@
+@import "tailwindcss";
+
+:root {
+  /* Archival Paper Day Palette */
+  --bg-page: #f7f4ec;
+  --bg-surface: #fcfaf4;
+  --bg-elevated: #efeae0;
+  --bg-hover: #eae3d5;
+  --border-subtle: #e2dac9;
+  --border-strong: #cfc4b0;
+
+  --text-primary: #221f1a;
+  --text-secondary: #5e564b;
+  --text-muted: #8a8174;
+
+  --accent-primary: #7a2e2e; /* Oxford archival burgundy */
+  --accent-primary-soft: rgba(122, 46, 46, 0.1);
+  --accent-secondary: #2b5159; /* Deep slate teal */
+  --accent-secondary-soft: rgba(43, 81, 89, 0.1);
+
+  /* Active selection highlight */
+  --hl-word-bg: rgba(122, 46, 46, 0.15);
+  --hl-word-underline: #7a2e2e;
+  --hl-phrase-bg: rgba(43, 81, 89, 0.16);
+  --hl-phrase-underline: #2b5159;
+
+  /* Logic & Attitude Radar subtle editorial tints */
+  --radar-contrast-bg: rgba(168, 72, 58, 0.14);
+  --radar-contrast-border: rgba(168, 72, 58, 0.45);
+  --radar-contrast-text: #8c3428;
+
+  --radar-boundary-bg: rgba(166, 118, 38, 0.16);
+  --radar-boundary-border: rgba(166, 118, 38, 0.48);
+  --radar-boundary-text: #845912;
+
+  --radar-attitude-bg: rgba(54, 102, 116, 0.15);
+  --radar-attitude-border: rgba(54, 102, 116, 0.45);
+  --radar-attitude-text: #275360;
+
+  --radar-causality-bg: rgba(74, 117, 79, 0.15);
+  --radar-causality-border: rgba(74, 117, 79, 0.45);
+  --radar-causality-text: #346039;
+
+  /* Morpheme block tints */
+  --morph-prefix-bg: #f3ebe0;
+  --morph-prefix-border: #d7c7b1;
+  --morph-prefix-text: #6e4e27;
+
+  --morph-root-bg: #f6eaea;
+  --morph-root-border: #ddc0c0;
+  --morph-root-text: #7a2e2e;
+
+  --morph-suffix-bg: #e7eff0;
+  --morph-suffix-border: #bfd1d4;
+  --morph-suffix-text: #2b5159;
+
+  --rhythm-dot: #b7ae9f;
+}
+
+.dark {
+  /* Quiet Warm Charcoal Night Palette */
+  --bg-page: #191816;
+  --bg-surface: #201e1b;
+  --bg-elevated: #282521;
+  --bg-hover: #302c27;
+  --border-subtle: #332f2a;
+  --border-strong: #474139;
+
+  --text-primary: #e4dfd5;
+  --text-secondary: #a89f92;
+  --text-muted: #787065;
+
+  --accent-primary: #d17c76;
+  --accent-primary-soft: rgba(209, 124, 118, 0.15);
+  --accent-secondary: #7ab0ba;
+  --accent-secondary-soft: rgba(122, 176, 186, 0.15);
+
+  --hl-word-bg: rgba(209, 124, 118, 0.24);
+  --hl-word-underline: #d17c76;
+  --hl-phrase-bg: rgba(122, 176, 186, 0.24);
+  --hl-phrase-underline: #7ab0ba;
+
+  --radar-contrast-bg: rgba(212, 112, 98, 0.2);
+  --radar-contrast-border: rgba(212, 112, 98, 0.5);
+  --radar-contrast-text: #e6978c;
+
+  --radar-boundary-bg: rgba(212, 165, 82, 0.2);
+  --radar-boundary-border: rgba(212, 165, 82, 0.5);
+  --radar-boundary-text: #e2be79;
+
+  --radar-attitude-bg: rgba(114, 174, 190, 0.2);
+  --radar-attitude-border: rgba(114, 174, 190, 0.5);
+  --radar-attitude-text: #95c9d6;
+
+  --radar-causality-bg: rgba(126, 178, 132, 0.2);
+  --radar-causality-border: rgba(126, 178, 132, 0.5);
+  --radar-causality-text: #9fd0a5;
+
+  --morph-prefix-bg: #2c261e;
+  --morph-prefix-border: #4d4030;
+  --morph-prefix-text: #d7b685;
+
+  --morph-root-bg: #2f2121;
+  --morph-root-border: #593838;
+  --morph-root-text: #e09691;
+
+  --morph-suffix-bg: #1e2a2c;
+  --morph-suffix-border: #364e53;
+  --morph-suffix-text: #91c2cb;
+
+  --rhythm-dot: #666057;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Subtle archival paper grain texture on page surface */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.028;
+  background-image: radial-gradient(var(--text-primary) 0.55px, transparent 0.55px);
+  background-size: 18px 18px;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+.font-editorial {
+  font-family: 'Merriweather', 'Georgia', 'Cambria', 'Times New Roman', serif;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+.font-zh-serif {
+  font-family: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+}
+
+/* Interactive token styles */
+.reader-token {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0.04em 0.06em;
+  margin: 0 -0.06em;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.reader-token:hover {
+  background-color: var(--bg-hover);
+}
+
+.reader-token-selected-word {
+  background-color: var(--hl-word-bg) !important;
+  box-shadow: inset 0 -2px 0 var(--hl-word-underline);
+}
+
+.reader-token-selected-phrase {
+  background-color: var(--hl-phrase-bg) !important;
+  box-shadow: inset 0 -2px 0 var(--hl-phrase-underline);
+}
+
+/* Radar category styles */
+.radar-contrast {
+  background-color: var(--radar-contrast-bg);
+  border-bottom: 1.5px solid var(--radar-contrast-border);
+  border-radius: 2px;
+  padding: 0.02em 0.1em;
+}
+
+.radar-boundary {
+  background-color: var(--radar-boundary-bg);
+  border-bottom: 1.5px solid var(--radar-boundary-border);
+  border-radius: 2px;
+  padding: 0.02em 0.1em;
+}
+
+.radar-attitude {
+  background-color: var(--radar-attitude-bg);
+  border-bottom: 1.5px solid var(--radar-attitude-border);
+  border-radius: 2px;
+  padding: 0.02em 0.1em;
+}
+
+.radar-causality {
+  background-color: var(--radar-causality-bg);
+  border-bottom: 1.5px solid var(--radar-causality-border);
+  border-radius: 2px;
+  padding: 0.02em 0.1em;
+}
+
+/* Sense-group breathing divider */
+.rhythm-divider {
+  color: var(--rhythm-dot);
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  user-select: none;
+  padding: 0 0.28em;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+/* Quiet custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Flashcard subtle reveal animation */
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-reveal {
+  animation: cardReveal 0.2s ease-out;
+}
