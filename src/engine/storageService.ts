@@ -3,7 +3,8 @@ import type { Article, ReaderSettings, VocabItem } from '../types'
 const KEYS = {
   SETTINGS: 'kaoyan_reader_settings_v1',
   IMPORTED: 'kaoyan_reader_imported_v1',
-  GUARDIAN: 'kaoyan_reader_guardian_v1',
+  SAVED_FEED: 'kaoyan_reader_saved_feed_v1',
+  FEED_CACHE: 'kaoyan_reader_feed_cache_v1',
   VOCAB: 'kaoyan_reader_vocab_v1',
   ACTIVE_ARTICLE: 'kaoyan_reader_active_article_v1',
 } as const
@@ -51,12 +52,20 @@ export function saveImportedArticles(articles: Article[]): void {
   writeJson(KEYS.IMPORTED, articles)
 }
 
-export function loadCachedGuardianArticles(): Article[] {
-  return readJson<Article[]>(KEYS.GUARDIAN, [])
+export function loadSavedFeedArticles(): Article[] {
+  return readJson<Article[]>(KEYS.SAVED_FEED, [])
 }
 
-export function saveCachedGuardianArticles(articles: Article[]): void {
-  writeJson(KEYS.GUARDIAN, articles)
+export function saveSavedFeedArticles(articles: Article[]): void {
+  writeJson(KEYS.SAVED_FEED, articles)
+}
+
+export function loadCachedFeedArticles(): Article[] {
+  return readJson<Article[]>(KEYS.FEED_CACHE, [])
+}
+
+export function saveCachedFeedArticles(articles: Article[]): void {
+  writeJson(KEYS.FEED_CACHE, articles)
 }
 
 export function loadVocabList(): VocabItem[] {

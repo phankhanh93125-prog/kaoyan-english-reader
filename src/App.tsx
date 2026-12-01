@@ -9,22 +9,25 @@ import { VocabReviewView } from './components/VocabReviewView'
 import { OFFLINE_ARTICLES } from './data/offlineArticles'
 import { fetchRemoteDictionary, lookupLocalLexicon } from './engine/dictionaryService'
 import { analyzeEtymology } from './engine/etymologyEngine'
-import { fetchGuardianArticles } from './engine/guardianService'
+import { fetchLivePeriodicalArticles } from './engine/feedService'
 import { lemmatizeWord } from './engine/lemmatizer'
 import {
   loadActiveArticleId,
-  loadCachedGuardianArticles,
+  loadCachedFeedArticles,
   loadImportedArticles,
+  loadSavedFeedArticles,
   loadSettings,
   loadVocabList,
   saveActiveArticleId,
-  saveCachedGuardianArticles,
+  saveCachedFeedArticles,
   saveImportedArticles,
+  saveSavedFeedArticles,
   saveSettings,
   saveVocabList,
 } from './engine/storageService'
 import type {
   Article,
+  FeedTopic,
   LookupResult,
   LookupSelection,
   ReaderSettings,
@@ -55,20 +58,42 @@ export function App() {
   )
   const [importModalOpen, setImportModalOpen] = useState(false)
 
-  // Articles state
-  const [guardianArticles, setGuardianArticles] = useState<Article[]>(() =>
-    loadCachedGuardianArticles()
+  // Articles state:
+  // - feedArticles: latest refreshed feed list (rotates on refresh)
+  // - savedFeedArticles: permanently auto-saved in localStorage once clicked; never removed unless user deletes
+  // - importedArticles: user-pasted articles permanently saved in localStorage
+  const [feedArticles, setFeedArticles] = useState<Article[]>(() =>
+    loadCachedFeedArticles()
+  )
+  const [savedFeedArticles, setSavedFeedArticles] = useState<Article[]>(() =>
+    loadSavedFeedArticles()
   )
   const [importedArticles, setImportedArticles] = useState<Article[]>(() =>
     loadImportedArticles()
   )
-  const [isFetchingGuardian, setIsFetchingGuardian] = useState(false)
-  const [guardianNotice, setGuardianNotice] = useState<string | null>(null)
+  const [activeFeedTopic, setActiveFeedTopic] = useState<FeedTopic>('all')
+  const [isFetchingFeed, setIsFetchingFeed] = useState(false)
+  const [feedNotice, setFeedNotice] = useState<string | null>(null)
 
-  const allArticles = useMemo(
-    () => [...OFFLINE_ARTICLES, ...guardianArticles, ...importedArticles],
-    [guardianArticles, importedArticles]
+  const savedFeedIds = useMemo(
+    () => new Set(savedFeedArticles.map((a) => a.id)),
+    [savedFeedArticles]
   )
+
+  const allArticles = useMemo(() => {
+    const map = new Map<string, Article>()
+    for (const list of [
+      OFFLINE_ARTICLES,
+      savedFeedArticles,
+      importedArticles,
+      feedArticles,
+    ]) {
+      for (const a of list) {
+        if (!map.has(a.id)) map.set(a.id, a)
+      }
+    }
+    return [...map.values()]
+  }, [savedFeedArticles, importedArticles, feedArticles])
 
   const [activeArticleId, setActiveArticleId] = useState<string>(() => {
     const saved = loadActiveArticleId()
@@ -136,7 +161,9 @@ export function App() {
       return
     }
 
-    const rawWord = sel.clickedWord.replace(/[’']/g, "'").replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '')
+    const rawWord = sel.clickedWord
+      .replace(/[’']/g, "'")
+      .replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '')
     const lemma = lemmatizeWord(rawWord)
     const { entry: localEntry } = lookupLocalLexicon(rawWord)
     const etymology = analyzeEtymology(rawWord) || analyzeEtymology(lemma)
@@ -215,27 +242,63 @@ export function App() {
     [selection, executeLookup]
   )
 
+  // Auto-save any freshly fetched feed article permanently into localStorage once clicked
   const handleSelectArticle = useCallback((article: Article) => {
+    if (article.source === 'feed') {
+      setSavedFeedArticles((prev) => {
+        if (prev.some((a) => a.id === article.id)) return prev
+        const archived: Article = { ...article, savedAt: Date.now() }
+        const next = [archived, ...prev]
+        saveSavedFeedArticles(next)
+        return next
+      })
+    }
     setActiveArticleId(article.id)
     setSelection(null)
     setLookupResult(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  const handleRefreshGuardian = useCallback(async () => {
-    setIsFetchingGuardian(true)
-    setGuardianNotice(null)
-    const { articles, error } = await fetchGuardianArticles()
-    setIsFetchingGuardian(false)
+  const handleRefreshFeed = useCallback(
+    async (topicOverride?: FeedTopic) => {
+      const targetTopic = topicOverride ?? activeFeedTopic
+      setIsFetchingFeed(true)
+      setFeedNotice(null)
+      const { articles, error } = await fetchLivePeriodicalArticles(targetTopic)
+      setIsFetchingFeed(false)
 
-    if (articles.length > 0) {
-      setGuardianArticles(articles)
-      saveCachedGuardianArticles(articles)
-      setGuardianNotice(`已成功拉取 ${articles.length} 篇《卫报》最新外刊长文。`)
-    } else if (error) {
-      setGuardianNotice(error)
-    }
-  }, [])
+      if (articles.length > 0) {
+        setFeedArticles(articles)
+        saveCachedFeedArticles(articles)
+        setFeedNotice(`已拉取 ${articles.length} 篇 The Conversation 全文外刊，点开即自动永久保存。`)
+      } else if (error) {
+        setFeedNotice(error)
+      }
+    },
+    [activeFeedTopic]
+  )
+
+  const handleSelectFeedTopic = useCallback(
+    (topic: FeedTopic) => {
+      setActiveFeedTopic(topic)
+      void handleRefreshFeed(topic)
+    },
+    [handleRefreshFeed]
+  )
+
+  const handleDeleteSavedFeed = useCallback(
+    (id: string) => {
+      setSavedFeedArticles((prev) => {
+        const next = prev.filter((a) => a.id !== id)
+        saveSavedFeedArticles(next)
+        return next
+      })
+      if (activeArticleId === id) {
+        setActiveArticleId(OFFLINE_ARTICLES[0].id)
+      }
+    },
+    [activeArticleId]
+  )
 
   const handleImportArticle = useCallback((article: Article) => {
     setImportedArticles((prev) => {
@@ -247,7 +310,6 @@ export function App() {
     setActiveTab('reader')
     setSelection(null)
     setLookupResult(null)
-    // Auto-enable bilingual if imported article includes reference translation
     if (article.paragraphs.some((p) => Boolean(p.zh?.trim()))) {
       setSettings((prev) => ({ ...prev, bilingual: true }))
     }
@@ -367,13 +429,18 @@ export function App() {
             open={sidebarOpen}
             onClose={() => setSidebarOpen(false)}
             curatedArticles={OFFLINE_ARTICLES}
-            guardianArticles={guardianArticles}
+            feedArticles={feedArticles}
+            savedFeedArticles={savedFeedArticles}
             importedArticles={importedArticles}
+            savedFeedIds={savedFeedIds}
             activeArticleId={activeArticle.id}
+            activeFeedTopic={activeFeedTopic}
             onSelectArticle={handleSelectArticle}
-            onRefreshGuardian={handleRefreshGuardian}
-            isFetchingGuardian={isFetchingGuardian}
-            guardianNotice={guardianNotice}
+            onSelectFeedTopic={handleSelectFeedTopic}
+            onRefreshFeed={handleRefreshFeed}
+            isFetchingFeed={isFetchingFeed}
+            feedNotice={feedNotice}
+            onDeleteSavedFeed={handleDeleteSavedFeed}
             onDeleteImported={handleDeleteImported}
             onOpenImport={() => setImportModalOpen(true)}
           />

@@ -119,6 +119,12 @@ export function ArticleReader({
           <span>
             {article.wordCount} 词 / 约 {article.readMinutes} 分钟
           </span>
+          {article.source === 'feed' && (
+            <>
+              <span>·</span>
+              <span style={{ color: 'var(--accent-secondary)' }}>已自动保存至本地</span>
+            </>
+          )}
           {article.url && (
             <a
               href={article.url}

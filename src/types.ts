@@ -1,11 +1,15 @@
-export type ArticleSource = 'curated' | 'guardian' | 'imported'
+export type ArticleSource = 'curated' | 'feed' | 'guardian' | 'imported'
+
+export type FeedTopic = 'all' | 'technology' | 'business' | 'environment' | 'education'
 
 export type ArticleCategory =
   | '科技伦理'
+  | '科技前沿'
   | '商业经济'
   | '社会心理'
+  | '社会教育'
   | '环境科学'
-  | '卫报外刊'
+  | '外刊速递'
   | '自定义导入'
 
 export interface ArticleParagraph {
@@ -25,6 +29,7 @@ export interface Article {
   url?: string
   wordCount: number
   readMinutes: number
+  savedAt?: number
   paragraphs: ArticleParagraph[]
 }
 
@@ -159,7 +164,7 @@ export type AccentType = 'en-GB' | 'en-US'
 
 export interface ReaderSettings {
   theme: ThemeMode
-  fontSize: number // px, e.g. 17..22
+  fontSize: number // px, e.g. 15..23
   bilingual: boolean
   radarEnabled: boolean
   rhythmEnabled: boolean
