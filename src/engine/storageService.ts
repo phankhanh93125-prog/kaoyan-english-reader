@@ -1,4 +1,4 @@
-import type { Article, ReaderSettings, VocabItem } from '../types'
+import type { Article, EssayProgressState, ReaderSettings, VocabItem } from '../types'
 
 const KEYS = {
   SETTINGS: 'kaoyan_reader_settings_v1',
@@ -7,7 +7,15 @@ const KEYS = {
   FEED_CACHE: 'kaoyan_reader_feed_cache_v1',
   VOCAB: 'kaoyan_reader_vocab_v1',
   ACTIVE_ARTICLE: 'kaoyan_reader_active_article_v1',
+  ESSAY_PROGRESS: 'kaoyan_reader_essay_progress_v1',
 } as const
+
+export const DEFAULT_ESSAY_PROGRESS: EssayProgressState = {
+  selectedDay: 1,
+  completedDays: [],
+  masteredIds: [],
+  weakIds: [],
+}
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
   theme: 'day',
@@ -90,6 +98,23 @@ export function saveActiveArticleId(id: string): void {
   } catch {
     // Ignore
   }
+}
+
+export function loadEssayProgress(): EssayProgressState {
+  const saved = readJson<Partial<EssayProgressState>>(KEYS.ESSAY_PROGRESS, {})
+  return {
+    selectedDay:
+      typeof saved.selectedDay === 'number' && saved.selectedDay >= 1 && saved.selectedDay <= 12
+        ? saved.selectedDay
+        : 1,
+    completedDays: Array.isArray(saved.completedDays) ? saved.completedDays : [],
+    masteredIds: Array.isArray(saved.masteredIds) ? saved.masteredIds : [],
+    weakIds: Array.isArray(saved.weakIds) ? saved.weakIds : [],
+  }
+}
+
+export function saveEssayProgress(progress: EssayProgressState): void {
+  writeJson(KEYS.ESSAY_PROGRESS, progress)
 }
 
 export function exportVocabFile(items: VocabItem[], format: 'json' | 'csv' | 'md'): void {

@@ -170,3 +170,77 @@ export interface ReaderSettings {
   rhythmEnabled: boolean
   accent: AccentType
 }
+
+export type EssayTrack =
+  | 'small-letter'
+  | 'small-notice'
+  | 'big-picture'
+  | 'big-chart'
+  | 'big-body'
+  | 'big-ending'
+  | 'filler'
+
+export type FillerCategory =
+  | 'example'
+  | 'phenomenon'
+  | 'elaboration'
+  | 'concession'
+  | 'contrast'
+
+export interface EssaySentence {
+  id: string
+  day: number
+  sectionLabel: string
+  track: EssayTrack
+  fillerCategory?: FillerCategory
+  en: string
+  zh: string
+  clozeTargets: string[]
+  exampleTopic: string
+  exampleEn: string
+  exampleZh: string
+  usageTip: string
+}
+
+export interface EssayDayPlan {
+  day: number
+  phase: '小作文骨架' | '大作文双轨' | '充实小句' | '合体清零'
+  title: string
+  goal: string
+  reviewDays: number[]
+  isSynthesisDay?: boolean
+}
+
+export interface EssayTopicWord {
+  en: string
+  zh: string
+  usage: string
+}
+
+export interface EssayTopicPack {
+  id: string
+  title: string
+  subtitle: string
+  words: EssayTopicWord[]
+}
+
+export interface EssayFullTemplate {
+  id: string
+  title: string
+  badge: string
+  scenario: string
+  wordCountHint: string
+  paragraphs: {
+    label: string
+    en: string
+    zh: string
+  }[]
+}
+
+export interface EssayProgressState {
+  selectedDay: number
+  completedDays: number[]
+  masteredIds: string[]
+  weakIds: string[]
+}
+

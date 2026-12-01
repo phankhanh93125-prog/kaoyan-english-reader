@@ -1,7 +1,7 @@
-import { BookOpen, Layers, Moon, PanelLeft, Plus, Sun } from 'lucide-react'
+import { BookOpen, Layers, Moon, PanelLeft, PenLine, Plus, Sun } from 'lucide-react'
 import type { ThemeMode } from '../types'
 
-export type ActiveTab = 'reader' | 'review'
+export type ActiveTab = 'reader' | 'review' | 'essay'
 
 interface TopHeaderProps {
   activeTab: ActiveTab
@@ -13,6 +13,7 @@ interface TopHeaderProps {
   sidebarOpen: boolean
   unmasteredCount: number
   totalVocabCount: number
+  essayCompletedDaysCount: number
 }
 
 export function TopHeader({
@@ -25,6 +26,7 @@ export function TopHeader({
   sidebarOpen,
   unmasteredCount,
   totalVocabCount,
+  essayCompletedDaysCount,
 }: TopHeaderProps) {
   return (
     <header
@@ -63,10 +65,10 @@ export function TopHeader({
               墨页
             </span>
             <span
-              className="hidden text-xs tracking-widest uppercase sm:inline"
+              className="hidden text-xs tracking-widest uppercase lg:inline"
               style={{ color: 'var(--text-muted)' }}
             >
-              考研外刊 · 词源精读
+              考研外刊 · 词源 · 作文
             </span>
           </div>
         </div>
@@ -77,7 +79,7 @@ export function TopHeader({
             id="tab-reader"
             type="button"
             onClick={() => onTabChange('reader')}
-            className="relative flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer"
+            className="relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm font-medium transition-colors cursor-pointer"
             style={{
               color: activeTab === 'reader' ? 'var(--accent-primary)' : 'var(--text-secondary)',
               backgroundColor:
@@ -92,7 +94,7 @@ export function TopHeader({
             id="tab-review"
             type="button"
             onClick={() => onTabChange('review')}
-            className="relative flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer"
+            className="relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm font-medium transition-colors cursor-pointer"
             style={{
               color: activeTab === 'review' ? 'var(--accent-primary)' : 'var(--text-secondary)',
               backgroundColor:
@@ -112,6 +114,33 @@ export function TopHeader({
                 title={`待复习 ${unmasteredCount} / 共收藏 ${totalVocabCount}`}
               >
                 {unmasteredCount > 0 ? unmasteredCount : totalVocabCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            id="tab-essay"
+            type="button"
+            onClick={() => onTabChange('essay')}
+            className="relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm font-medium transition-colors cursor-pointer"
+            style={{
+              color: activeTab === 'essay' ? 'var(--accent-primary)' : 'var(--text-secondary)',
+              backgroundColor:
+                activeTab === 'essay' ? 'var(--accent-primary-soft)' : 'transparent',
+            }}
+          >
+            <PenLine className="h-4 w-4" />
+            <span>12天作文</span>
+            {essayCompletedDaysCount > 0 && (
+              <span
+                className="hidden sm:inline-block ml-0.5 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-medium tabular-nums"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  color: 'var(--accent-secondary)',
+                }}
+                title={`已完成 ${essayCompletedDaysCount} / 12 天核心打卡`}
+              >
+                {essayCompletedDaysCount}/12
               </span>
             )}
           </button>

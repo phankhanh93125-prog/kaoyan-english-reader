@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArticleReader } from './components/ArticleReader'
 import { ArticleSidebar } from './components/ArticleSidebar'
 import { DictionaryPanel } from './components/DictionaryPanel'
+import { EssaySprintView } from './components/EssaySprintView'
 import { ImportArticleModal } from './components/ImportArticleModal'
 import { ReadingToolbar } from './components/ReadingToolbar'
 import { TopHeader, type ActiveTab } from './components/TopHeader'
@@ -14,12 +15,14 @@ import { lemmatizeWord } from './engine/lemmatizer'
 import {
   loadActiveArticleId,
   loadCachedFeedArticles,
+  loadEssayProgress,
   loadImportedArticles,
   loadSavedFeedArticles,
   loadSettings,
   loadVocabList,
   saveActiveArticleId,
   saveCachedFeedArticles,
+  saveEssayProgress,
   saveImportedArticles,
   saveSavedFeedArticles,
   saveSettings,
@@ -27,6 +30,7 @@ import {
 } from './engine/storageService'
 import type {
   Article,
+  EssayProgressState,
   FeedTopic,
   LookupResult,
   LookupSelection,
@@ -116,6 +120,22 @@ export function App() {
 
   // Vocabulary notebook state
   const [vocabList, setVocabList] = useState<VocabItem[]>(() => loadVocabList())
+
+  // 12-day Essay Sprint state (persisted in localStorage)
+  const [essayProgress, setEssayProgress] = useState<EssayProgressState>(() =>
+    loadEssayProgress()
+  )
+
+  const handleUpdateEssayProgress = useCallback(
+    (updater: (prev: EssayProgressState) => EssayProgressState) => {
+      setEssayProgress((prev) => {
+        const next = updater(prev)
+        saveEssayProgress(next)
+        return next
+      })
+    },
+    []
+  )
 
   // Sync dark mode class & persist settings
   useEffect(() => {
@@ -421,6 +441,7 @@ export function App() {
         sidebarOpen={sidebarOpen}
         unmasteredCount={unmasteredCount}
         totalVocabCount={vocabList.length}
+        essayCompletedDaysCount={essayProgress.completedDays.length}
       />
 
       {activeTab === 'reader' ? (
@@ -479,7 +500,7 @@ export function App() {
             onToggleSave={handleToggleSaveVocab}
           />
         </div>
-      ) : (
+      ) : activeTab === 'review' ? (
         <div className="flex-1">
           <VocabReviewView
             items={vocabList}
@@ -487,6 +508,19 @@ export function App() {
             onToggleMastered={handleToggleMastered}
             onDeleteItem={handleDeleteVocab}
             onGoToReader={() => setActiveTab('reader')}
+          />
+        </div>
+      ) : (
+        <div className="flex-1">
+          <EssaySprintView
+            progress={essayProgress}
+            accent={settings.accent}
+            onToggleAccent={() =>
+              updateSettings({
+                accent: settings.accent === 'en-GB' ? 'en-US' : 'en-GB',
+              })
+            }
+            onUpdateProgress={handleUpdateEssayProgress}
           />
         </div>
       )}
